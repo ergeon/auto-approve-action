@@ -395,7 +395,11 @@ module.exports._enoent = enoent;
 
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -405,13 +409,23 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -429,17 +443,19 @@ exports.configure = exports.readJSON = exports.settings = void 0;
 const fs_1 = __importDefault(__webpack_require__(747));
 const core = __importStar(__webpack_require__(470));
 exports.settings = {};
-exports.readJSON = (filePath) => {
+const readJSON = (filePath) => {
     const data = fs_1.default.readFileSync(filePath);
     return JSON.parse(data.toString());
 };
-exports.configure = () => __awaiter(void 0, void 0, void 0, function* () {
+exports.readJSON = readJSON;
+const configure = () => __awaiter(void 0, void 0, void 0, function* () {
     const configPath = core.getInput("config");
     if (configPath) {
-        exports.settings = exports.readJSON(`${process.env.GITHUB_WORKSPACE}/${configPath}`);
+        exports.settings = (0, exports.readJSON)(`${process.env.GITHUB_WORKSPACE}/${configPath}`);
     }
     exports.settings["config-path"] = configPath;
 });
+exports.configure = configure;
 
 
 /***/ }),
@@ -1499,7 +1515,11 @@ module.exports = require("child_process");
 
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -1509,13 +1529,23 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -1547,8 +1577,8 @@ const checkPullRequest = (client, pullRequest) => __awaiter(void 0, void 0, void
     return [false, "Skip auto-approve"];
 });
 const getPullRequestFiles = (client, pullRequest) => __awaiter(void 0, void 0, void 0, function* () {
-    const commits = yield github_1.getPullRequestCommits(client, pullRequest);
-    return utils_1.getCommitFiles(commits);
+    const commits = yield (0, github_1.getPullRequestCommits)(client, pullRequest);
+    return (0, utils_1.getCommitFiles)(commits);
 });
 const checkRevertPullRequest = (pullRequest) => __awaiter(void 0, void 0, void 0, function* () {
     return pullRequest.title && pullRequest.title.startsWith("Revert");
@@ -1609,12 +1639,12 @@ const checkAllowedFiles = (pullRequestFiles) => __awaiter(void 0, void 0, void 0
     return true;
 });
 const run = () => __awaiter(void 0, void 0, void 0, function* () {
-    yield settings_1.configure();
-    const client = yield github_1.getGithubClient();
-    const pullRequest = yield github_1.getPullRequest();
+    yield (0, settings_1.configure)();
+    const client = yield (0, github_1.getGithubClient)();
+    const pullRequest = yield (0, github_1.getPullRequest)();
     const [needApprove, reason] = yield checkPullRequest(client, pullRequest);
     if (needApprove) {
-        yield github_1.approvePullRequest(client, pullRequest, reason);
+        yield (0, github_1.approvePullRequest)(client, pullRequest, reason);
     }
     else {
         console.log(reason);
@@ -1992,7 +2022,11 @@ module.exports.MaxBufferError = MaxBufferError;
 
 var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
-    Object.defineProperty(o, k2, { enumerable: true, get: function() { return m[k]; } });
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
 }) : (function(o, m, k, k2) {
     if (k2 === undefined) k2 = k;
     o[k2] = m[k];
@@ -2002,13 +2036,23 @@ var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (
 }) : function(o, v) {
     o["default"] = v;
 });
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -2022,21 +2066,24 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.approvePullRequest = exports.getRepository = exports.getPullRequestCommits = exports.getPullRequest = exports.getGithubClient = exports.getGithubToken = void 0;
 const core = __importStar(__webpack_require__(470));
 const github = __importStar(__webpack_require__(469));
-exports.getGithubToken = () => __awaiter(void 0, void 0, void 0, function* () {
+const getGithubToken = () => __awaiter(void 0, void 0, void 0, function* () {
     return core.getInput("github-token", { required: true });
 });
-exports.getGithubClient = () => __awaiter(void 0, void 0, void 0, function* () {
-    const token = yield exports.getGithubToken();
+exports.getGithubToken = getGithubToken;
+const getGithubClient = () => __awaiter(void 0, void 0, void 0, function* () {
+    const token = yield (0, exports.getGithubToken)();
     return new github.GitHub(token);
 });
-exports.getPullRequest = () => __awaiter(void 0, void 0, void 0, function* () {
+exports.getGithubClient = getGithubClient;
+const getPullRequest = () => __awaiter(void 0, void 0, void 0, function* () {
     const { pull_request: pullRequest } = github.context.payload;
     if (!pullRequest) {
         throw new Error("Event payload missing `pull_request`");
     }
     return pullRequest;
 });
-exports.getPullRequestCommits = (client, pullRequest) => __awaiter(void 0, void 0, void 0, function* () {
+exports.getPullRequest = getPullRequest;
+const getPullRequestCommits = (client, pullRequest) => __awaiter(void 0, void 0, void 0, function* () {
     const commits = yield client.request(pullRequest.commits_url);
     const allCommits = [];
     for (const commit of commits.data) {
@@ -2045,11 +2092,13 @@ exports.getPullRequestCommits = (client, pullRequest) => __awaiter(void 0, void 
     }
     return allCommits;
 });
-exports.getRepository = () => __awaiter(void 0, void 0, void 0, function* () {
+exports.getPullRequestCommits = getPullRequestCommits;
+const getRepository = () => __awaiter(void 0, void 0, void 0, function* () {
     return github.context.repo;
 });
-exports.approvePullRequest = (client, pullRequest, reason) => __awaiter(void 0, void 0, void 0, function* () {
-    const repository = yield exports.getRepository();
+exports.getRepository = getRepository;
+const approvePullRequest = (client, pullRequest, reason) => __awaiter(void 0, void 0, void 0, function* () {
+    const repository = yield (0, exports.getRepository)();
     core.debug(`Creating approving review for pull request #${pullRequest.number}`);
     yield client.pulls.createReview({
         owner: repository.owner,
@@ -2060,6 +2109,7 @@ exports.approvePullRequest = (client, pullRequest, reason) => __awaiter(void 0, 
     });
     core.debug(`Approved pull request #${pullRequest.number}`);
 });
+exports.approvePullRequest = approvePullRequest;
 
 
 /***/ }),
@@ -2125,7 +2175,7 @@ const FILE_PROCESSORS = {
         }
     }
 };
-exports.getCommitFiles = (commits) => {
+const getCommitFiles = (commits) => {
     const allFiles = {
         added: new Set(),
         modified: new Set(),
@@ -2142,7 +2192,8 @@ exports.getCommitFiles = (commits) => {
     }
     return allFiles;
 };
-exports.compareSets = (set1, set2) => {
+exports.getCommitFiles = getCommitFiles;
+const compareSets = (set1, set2) => {
     if (set1.size !== set2.size) {
         return false;
     }
@@ -2153,6 +2204,7 @@ exports.compareSets = (set1, set2) => {
     }
     return true;
 };
+exports.compareSets = compareSets;
 class MutableSet extends Set {
     constructor(objects) {
         super(objects);
